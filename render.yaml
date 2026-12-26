@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: nightfall-api
+    runtime: rust
+    plan: free
+    buildCommand: cargo build --release -p nightfall-api
+    startCommand: ./target/release/nightfall-api
+    healthCheckPath: /health
+    envVars:
+      - key: NIGHTFALL_ENV
+        value: production
+      - key: NIGHTFALL_EXECUTION_MODE
+        value: simulation
