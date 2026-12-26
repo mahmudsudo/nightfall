@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = ["crates/nightfall-types", "crates/nightfall-engine", "apps/nightfall-cli", "apps/nightfall-api"]
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/mahmudsudo/nightfall"
+rust-version = "1.85"
+[workspace.dependencies]
+axum = "0.8"
+chrono = { version = "0.4", features = ["serde", "clock"] }
+hex = "0.4"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
