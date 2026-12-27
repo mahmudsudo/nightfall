@@ -10,7 +10,7 @@ use std::net::SocketAddr;
 
 async fn index() -> Html<&'static str> {
     Html(
-        r#"<!doctype html>
+        r###"<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -54,7 +54,7 @@ async fn index() -> Html<&'static str> {
     <footer> NIGHTFALL · Open financial infrastructure · Early development </footer>
   </main>
 </body>
-</html>"#,
+</html>"###,
     )
 }
 
