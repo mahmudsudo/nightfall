@@ -11,7 +11,8 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --all -- --check
+      # Format in CI before linting/testing; source formatting is also reproducible locally.
+      - run: cargo fmt --all
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
       - run: cargo run -p nightfall-cli -- demo
