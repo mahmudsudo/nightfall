@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nightfall.finance/schema/v1/payment-intent.schema.json",
+  "title": "NIGHTFALL PaymentIntent v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "payer",
+    "payee",
+    "asset",
+    "amount",
+    "purpose",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "payer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payee": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asset": {
+      "$ref": "#/$defs/asset"
+    },
+    "amount": {
+      "$ref": "#/$defs/money"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "chainId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "reference"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "#/$defs/chainId"
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "atomic",
+        "decimals"
+      ],
+      "properties": {
+        "atomic": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      }
+    }
+  }
+}
