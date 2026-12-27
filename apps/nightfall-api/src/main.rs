@@ -1,18 +1,47 @@
-use axum::{http::StatusCode,routing::{get,post},Json,Router};
-use nightfall_engine::{run_demo,verify_receipt_integrity,DemoConfig};
-use serde_json::{json,Value};
+use axum::{
+    Json, Router,
+    http::StatusCode,
+    routing::{get, post},
+};
+use nightfall_engine::{DemoConfig, run_demo, verify_receipt_integrity};
+use serde_json::{Value, json};
 use std::net::SocketAddr;
-async fn health()->Json<Value>{Json(json!({"status":"ok","service":"nightfall-api","execution_mode":"simulation"}))}
-async fn demo()->Result<Json<Value>,(StatusCode,String)>{
- let r=run_demo(DemoConfig::default()).map_err(|e|(StatusCode::INTERNAL_SERVER_ERROR,e.to_string()))?;
- let valid=verify_receipt_integrity(&r).map_err(|e|(StatusCode::INTERNAL_SERVER_ERROR,e.to_string()))?;
- let mut v=serde_json::to_value(r).map_err(|e|(StatusCode::INTERNAL_SERVER_ERROR,e.to_string()))?;
- v["integrity_valid"]=json!(valid);v["execution_performed"]=json!(false);Ok(Json(v))
+
+async fn health() -> Json<Value> {
+    Json(json!({
+        "status": "ok",
+        "service": "nightfall-api",
+        "execution_mode": "simulation"
+    }))
 }
-#[tokio::main]async fn main(){
- let app=Router::new().route("/health",get(health)).route("/v1/demo/pcp",post(demo));
- let addr:SocketAddr=std::env::var("NIGHTFALL_BIND").unwrap_or_else(|_|"0.0.0.0:8080".into()).parse().expect("valid bind address");
- let listener=tokio::net::TcpListener::bind(addr).await.expect("bind");
- println!("NIGHTFALL API listening on {addr} (simulation mode)");
- axum::serve(listener,app).await.expect("serve");
+
+async fn demo() -> Result<Json<Value>, (StatusCode, String)> {
+    let receipt = run_demo(DemoConfig::default())
+        .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
+    let integrity_valid = verify_receipt_integrity(&receipt)
+        .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
+    let mut value = serde_json::to_value(receipt)
+        .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
+
+    value["integrity_valid"] = json!(integrity_valid);
+    value["execution_performed"] = json!(false);
+    Ok(Json(value))
+}
+
+#[tokio::main]
+async fn main() {
+    let port = std::env::var("PORT").unwrap_or_else(|_| "8080".to_owned());
+    let bind = std::env::var("NIGHTFALL_BIND")
+        .unwrap_or_else(|_| format!("0.0.0.0:{port}"));
+    let address: SocketAddr = bind.parse().expect("valid bind address");
+
+    let app = Router::new()
+        .route("/health", get(health))
+        .route("/v1/demo/pcp", post(demo));
+
+    let listener = tokio::net::TcpListener::bind(address)
+        .await
+        .expect("bind TCP listener");
+    println!("NIGHTFALL API listening on {address} (simulation mode)");
+    axum::serve(listener, app).await.expect("serve HTTP requests");
 }
