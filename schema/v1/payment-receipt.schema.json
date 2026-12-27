@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nightfall.finance/schema/v1/payment-receipt.schema.json",
+  "title": "NIGHTFALL PaymentReceipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "intent",
+    "quote",
+    "risk",
+    "decision",
+    "settlement",
+    "execution_reference",
+    "issued_at",
+    "integrity_hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "nightfall.pcp.v1"
+    },
+    "receipt_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "intent": {
+      "$ref": "payment-intent.schema.json"
+    },
+    "quote": {
+      "type": "object",
+      "required": [
+        "id",
+        "intent_id",
+        "asset",
+        "amount",
+        "fee",
+        "total",
+        "provider",
+        "quoted_at",
+        "expires_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "intent_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "asset": {
+          "$ref": "payment-intent.schema.json#/$defs/asset"
+        },
+        "amount": {
+          "$ref": "payment-intent.schema.json#/$defs/money"
+        },
+        "fee": {
+          "$ref": "payment-intent.schema.json#/$defs/money"
+        },
+        "total": {
+          "$ref": "payment-intent.schema.json#/$defs/money"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "quoted_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "risk": {
+      "type": "object",
+      "required": [
+        "id",
+        "intent_id",
+        "score_bps",
+        "flags",
+        "assessed_at",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "intent_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "score_bps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assessed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "decision": {
+      "type": "object",
+      "required": [
+        "id",
+        "intent_id",
+        "quote_id",
+        "risk_assessment_id",
+        "policy_id",
+        "status",
+        "reasons",
+        "decided_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "intent_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "quote_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "risk_assessment_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "policy_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "authorized",
+            "requires_approval",
+            "rejected"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "settlement": {
+      "enum": [
+        "not_executed",
+        "simulated",
+        "pending",
+        "confirmed",
+        "finalized",
+        "failed"
+      ]
+    },
+    "execution_reference": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "integrity_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
